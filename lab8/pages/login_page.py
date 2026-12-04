@@ -1,23 +1,30 @@
-"""BDD steps for login scenario."""
+"""Page Object for the login page."""
 
-from behave import given, when, then
-from pages.login_page import LoginPage
-from pages.inventory_page import InventoryPage
+from selenium.webdriver.common.by import By
 
-@given('I open the Swag Labs login page')
-def open_login_page(context):
-    context.login_page = LoginPage(context.driver)
-    context.login_page.open()
 
-@when('I enter username "{user}" and password "{pwd}"')
-def enter_credentials(context, user, pwd):
-    context.login_page.enter_credentials(user, pwd)
+class LoginPage:
+    """Swag Labs login page."""
 
-@when('I click the login button')
-def click_login(context):
-    context.login_page.click_login()
+    def __init__(self, driver):
+        self.driver = driver
 
-@then('I should be redirected to the inventory page')
-def verify_redirect(context):
-    inventory_page = InventoryPage(context.driver)
-    assert inventory_page.is_opened()
+    def open(self):
+        """Open login page."""
+        self.driver.get("https://www.saucedemo.com/")
+
+    def enter_credentials(self, username, password):
+        """Enter username and password."""
+        self.driver.find_element(
+            By.ID, "user-name"
+        ).send_keys(username)
+
+        self.driver.find_element(
+            By.ID, "password"
+        ).send_keys(password)
+
+    def click_login(self):
+        """Click login button."""
+        self.driver.find_element(
+            By.ID, "login-button"
+        ).click()
