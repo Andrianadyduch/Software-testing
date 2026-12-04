@@ -18,30 +18,35 @@ pipeline {
 
         stage('Lint') {
             steps {
-                sh '''
-                    python3 -m venv .venv
-                    .venv/bin/pip install pylint behave selenium
-                    .venv/bin/pylint --disable=C,R \
-                        features/steps/ pages/
-                '''
+                dir('lab8') {
+                    sh '''
+                        rm -rf allure-results
+                        python3 -m venv .venv
+                        .venv/bin/pip install pylint behave selenium
+                        .venv/bin/python -m pylint --disable=C,R features/steps/*.py pages/*.py
+                    '''
+                }
             }
         }
 
         stage('Install') {
             steps {
-                sh '.venv/bin/pip install -r requirements.txt'
+                dir('lab8') {
+                    sh '.venv/bin/pip install -r requirements.txt'
+                }
             }
         }
 
         stage('Test') {
             steps {
-                catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
-                    sh '''
-                        rm -rf allure-results
-                        .venv/bin/behave \
-                            -f allure_behave.formatter:AllureFormatter \
-                            -o allure-results
-                    '''
+                dir('lab8') {
+                    catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
+                        sh '''
+                            .venv/bin/python -m behave \
+                                -f allure_behave.formatter:AllureFormatter \
+                                -o allure-results
+                        '''
+                    }
                 }
             }
         }
@@ -51,7 +56,7 @@ pipeline {
         always {
             allure includeProperties: false,
                    jdk: '',
-                   results: [[path: 'allure-results']]
+                   results: [[path: 'lab8/allure-results']]
         }
 
         failure {
